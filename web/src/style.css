@@ -1,0 +1,81 @@
+@import "tailwindcss";
+@import "./theme.css";
+
+/* Wallplan components, built on the Salon tokens (--at-*). */
+
+html, body { height: 100%; }
+body {
+  background-color: var(--at-bg);
+  background-image: var(--at-texture);
+  background-size: var(--at-texture-size);
+  -webkit-tap-highlight-color: transparent;
+}
+/* Plaster grain reads as noise on the dark walls: keep it for light only. */
+[data-theme="dark"] body { background-image: none; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) body { background-image: none; } }
+
+h1, h2, h3, .font-display {
+  font-family: var(--at-font-display);
+  font-weight: var(--at-heading-weight);
+  letter-spacing: var(--at-tracking);
+  line-height: 1.1;
+}
+
+@layer components {
+  .btn {
+    @apply inline-flex items-center justify-center gap-1.5 rounded-md border border-border-strong bg-surface px-3 py-1.5 text-sm font-medium text-text transition-colors select-none whitespace-nowrap;
+    min-height: 2.25rem;
+  }
+  .btn:hover { background: var(--at-surface-2); }
+  .btn:focus-visible, .input:focus-visible, .tab:focus-visible { outline: 2px solid var(--at-ring); outline-offset: 1px; }
+  .btn:disabled { opacity: .45; pointer-events: none; }
+  .btn-primary { @apply border-primary bg-primary text-primary-fg; }
+  .btn-primary:hover { background: var(--at-primary-hover); }
+  .btn-accent { @apply border-accent bg-accent text-accent-fg; }
+  .btn-accent:hover { background: var(--at-accent-hover); }
+  .btn-ghost { @apply border-transparent bg-transparent; }
+  .btn-ghost:hover { background: var(--at-surface-2); }
+  .btn-danger { @apply border-danger text-danger bg-transparent; }
+  .btn-danger:hover { background: var(--at-danger-soft); }
+  .btn-sm { @apply px-2 py-1 text-xs; min-height: 1.85rem; }
+  .btn-icon { @apply px-1.5; min-width: 2.25rem; }
+  .btn.is-on { @apply border-primary bg-primary-soft text-primary; }
+
+  .card { @apply rounded-lg border border-border bg-surface; box-shadow: 0 1px 0 var(--at-border), 0 10px 24px -18px #1f1d1a55; }
+  .input {
+    @apply w-full rounded-md border border-border-strong bg-surface px-2.5 py-1.5 text-sm text-text;
+    min-height: 2.25rem;
+  }
+  .input-num { @apply font-mono text-right; }
+  .label { @apply mb-1 block text-xs font-medium tracking-wide text-text-muted uppercase; }
+  .chip { @apply inline-flex items-center gap-1 rounded-full border border-border bg-surface-2 px-2 py-0.5 text-xs text-text-muted; }
+  .mono { font-family: var(--at-font-mono); }
+  .measure { font-family: var(--at-font-mono); font-variant-numeric: tabular-nums; }
+
+  .tab { @apply relative px-3 py-2 text-sm text-text-muted whitespace-nowrap; }
+  .tab:hover { color: var(--at-text); }
+  .tab.is-active { color: var(--at-text); font-weight: 600; }
+  .tab.is-active::after { content: ""; position: absolute; left: .75rem; right: .75rem; bottom: -1px; height: 2px; background: var(--at-primary); }
+
+  .rail { height: var(--at-ornament-h); background: var(--at-border-strong); -webkit-mask: var(--at-ornament) repeat-x center / var(--at-ornament-w) var(--at-ornament-h); mask: var(--at-ornament) repeat-x center / var(--at-ornament-w) var(--at-ornament-h); }
+
+  .sheet-backdrop { @apply fixed inset-0 z-40 flex items-end justify-center bg-black/40 sm:items-center sm:p-6; }
+  .sheet { @apply relative flex max-h-[96dvh] w-full max-w-3xl flex-col overflow-hidden rounded-t-xl border border-border bg-surface sm:rounded-xl; box-shadow: var(--at-shadow-lg); }
+
+  .toast { @apply fixed bottom-4 left-1/2 z-50 -translate-x-1/2 rounded-md bg-ink px-3 py-2 text-sm text-white; }
+}
+
+/* Editor canvas */
+.stage { touch-action: none; background: var(--at-surface-2); }
+.stage svg { display: block; width: 100%; height: 100%; user-select: none; -webkit-user-select: none; }
+.stage .frame { cursor: grab; }
+.stage .frame.is-dragging { cursor: grabbing; }
+.stage .frame.is-locked { cursor: not-allowed; }
+.loupe { position: absolute; pointer-events: none; border: 2px solid var(--at-surface); box-shadow: 0 4px 16px #0006; border-radius: 9999px; overflow: hidden; }
+
+/* Print: only the hanging guide */
+@media print {
+  body { background: #fff; }
+  .no-print { display: none !important; }
+  .print-page { box-shadow: none !important; border: 0 !important; }
+}
