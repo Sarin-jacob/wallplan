@@ -1,53 +1,17 @@
-# Example deployment behind Traefik, with Sablier stopping the container when idle.
-# Copy it next to your .env, set WALLPLAN_HOST and PROXY_NETWORK, then:
+# Example: run Wallplan on port 8080 with its data in ./data.
 #   docker compose up -d --build
-#
-# Two routers share one service:
-#  - the app (browser): Sablier "dynamic" strategy shows a loading page while it wakes
-#  - /api and /health (fetch calls from the app): Sablier "blocking" strategy holds the
-#    request until the container is up, so a save never gets the loading page back
+# Behind a reverse proxy, drop `ports` and add your proxy's network and labels.
+# Scale-to-zero (e.g. Sablier) works: the app retries while the server wakes up.
 services:
   wallplan:
     build: .
     image: wallplan:local
-    container_name: wallplan
-    hostname: wallplan
     restart: unless-stopped
+    ports:
+      - "8080:8080"
     volumes:
       - ./data:/data
     environment:
       MAX_UPLOAD_MB: "20"     # largest photo upload; the app shrinks photos before sending
       MAX_PROJECT_KB: "2048"  # largest saved project JSON
     mem_limit: 64m
-    networks: [proxy]
-    labels:
-      - "traefik.enable=true"
-      - "traefik.docker.allownonrunning=true"
-      - "traefik.http.services.wallplan.loadbalancer.server.port=8080"
-
-      - "traefik.http.routers.wallplan.rule=Host(`${WALLPLAN_HOST:-wallplan.example.com}`)"
-      - "traefik.http.routers.wallplan.tls=true"
-      - "traefik.http.routers.wallplan.service=wallplan"
-      - "traefik.http.routers.wallplan.middlewares=wallplan-sablier"
-
-      - "traefik.http.routers.wallplan-api.rule=Host(`${WALLPLAN_HOST:-wallplan.example.com}`) && (PathPrefix(`/api`) || Path(`/health`))"
-      - "traefik.http.routers.wallplan-api.priority=100"
-      - "traefik.http.routers.wallplan-api.tls=true"
-      - "traefik.http.routers.wallplan-api.service=wallplan"
-      - "traefik.http.routers.wallplan-api.middlewares=wallplan-wait"
-
-      - "sablier.enable=true"
-      - "sablier.group=wallplan"
-      - "traefik.http.middlewares.wallplan-sablier.plugin.sablier.group=wallplan"
-      - "traefik.http.middlewares.wallplan-sablier.plugin.sablier.sablierUrl=http://sablier:10000"
-      - "traefik.http.middlewares.wallplan-sablier.plugin.sablier.sessionDuration=30m"
-      - "traefik.http.middlewares.wallplan-sablier.plugin.sablier.dynamic.displayName=Wallplan"
-      - "traefik.http.middlewares.wallplan-wait.plugin.sablier.group=wallplan"
-      - "traefik.http.middlewares.wallplan-wait.plugin.sablier.sablierUrl=http://sablier:10000"
-      - "traefik.http.middlewares.wallplan-wait.plugin.sablier.sessionDuration=30m"
-      - "traefik.http.middlewares.wallplan-wait.plugin.sablier.blocking.timeout=60s"
-
-networks:
-  proxy:
-    external: true
-    name: ${PROXY_NETWORK:-proxy}

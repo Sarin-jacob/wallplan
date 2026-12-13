@@ -18,6 +18,10 @@ export const CONFIG = {
   jpegQuality: 0.86,
   // Autosave delay after the last change.
   saveDelayMs: 700,
+  // When a proxy answers instead of the server (e.g. Sablier while the container
+  // starts), retry this many times, this far apart: 20 x 3 s = up to a minute.
+  wakeRetries: 20,
+  wakeRetryMs: 3000,
   // Reference objects offered when calibrating a wall with a known object.
   references: [
     { id: 'a4', label: 'A4 sheet (portrait)', w: 21, h: 29.7 },

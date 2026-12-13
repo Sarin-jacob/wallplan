@@ -12,13 +12,13 @@ Works on a phone (photos, corner picking with a magnifier, pinch to zoom) and on
 
 ## Run it
 
-With Docker, behind Traefik and Sablier (see [`compose.yml`](compose.yml), an example to adapt):
+With Docker (see [`compose.yml`](compose.yml), an example to adapt):
 
 ```sh
-WALLPLAN_HOST=wallplan.example.com PROXY_NETWORK=proxy docker compose up -d --build
+docker compose up -d --build     # http://localhost:8080
 ```
 
-The image is the static server binary plus the built web app on `scratch`. It idles at a few MB of memory. Data lives in `./data`.
+The image is the static server binary plus the built web app on `scratch`. It idles at a few MB of memory. Data lives in `./data`. It is fine to stop it when idle (for example with Sablier): the app retries for up to a minute while the server starts.
 
 Without Docker you need Go 1.23+ and Node 20+:
 

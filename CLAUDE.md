@@ -7,5 +7,5 @@
 - Tunable values go in `web/src/config.js` (client) or environment variables (server), with comments, not in code.
 - Things drawn on the wall (plain wall, mats, guide lines) use fixed `CONFIG.paint` colours, not theme tokens: a wall does not change in dark mode.
 - Theme: `web/src/theme.css` is the Tailwind export of the Atelier theme `salon` (with the font import moved to `index.html`). Regenerate from Atelier rather than editing tokens by hand.
-- `compose.yml` here is a generic example. Real deployments keep their own compose outside this repo.
+- `compose.yml` here is a plain generic example (no proxy labels). Real deployments keep their own compose outside this repo.
 - Never commit `data/`, real photos or `.env`.

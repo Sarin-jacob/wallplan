@@ -1,12 +1,22 @@
 // Server API and the in-memory project with autosave.
 import { CONFIG } from '../config.js';
 
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
 async function req(method, url, body, type = 'application/json') {
-  const res = await fetch(url, {
-    method,
-    headers: body === undefined ? {} : { 'Content-Type': type },
-    body: body === undefined ? undefined : type === 'application/json' ? JSON.stringify(body) : body,
-  });
+  // The API always answers JSON. Anything else came from a proxy in front of it,
+  // typically a scale-to-zero "starting up" page while the server wakes: wait and retry.
+  let res;
+  for (let attempt = 0; ; attempt++) {
+    res = await fetch(url, {
+      method,
+      headers: body === undefined ? {} : { 'Content-Type': type },
+      body: body === undefined ? undefined : type === 'application/json' ? JSON.stringify(body) : body,
+    });
+    if ((res.headers.get('content-type') || '').includes('application/json')) break;
+    if (attempt >= CONFIG.wakeRetries) throw new Error('The server did not answer. Is it running?');
+    await sleep(CONFIG.wakeRetryMs);
+  }
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
     const err = new Error(data.error || `${res.status} ${res.statusText}`);
